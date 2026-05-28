@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,26 +10,29 @@ import {
 const { width } = Dimensions.get('window');
 
 export default function ProgressBar({ current, total, currentLevel, maxLevel }) {
-  const progress = (current / total) * 100;
-  const animatedWidth = new Animated.Value(progress);
+  const animatedWidth = useRef(new Animated.Value(0)).current;
+  
+  const safeTotal = Math.max(total, 1);
+  const progress = Math.min((current / safeTotal) * 100, 100);
 
-  React.useEffect(() => {
+  useEffect(() => {
     Animated.timing(animatedWidth, {
       toValue: progress,
       duration: 500,
       useNativeDriver: false,
     }).start();
-  }, [current, progress]);
+  }, [progress, animatedWidth]);
 
-  const levelPercentage = ((currentLevel / maxLevel) * 100).toFixed(0);
+  const safeLevelTotal = Math.max(maxLevel, 1);
+  const safeCurrentLevel = Math.min(currentLevel, safeLevelTotal);
 
   return (
     <View style={styles.container}>
       <View style={styles.infoRow}>
         <Text style={styles.label}>
-          Pregunta {current} de {total}
+          Pregunta {current} de {safeTotal}
         </Text>
-        <Text style={styles.percentage}>{progress.toFixed(0)}%</Text>
+        <Text style={styles.percentage}>{Math.round(progress)}%</Text>
       </View>
 
       <View style={styles.progressBarContainer}>
@@ -48,17 +51,17 @@ export default function ProgressBar({ current, total, currentLevel, maxLevel }) 
 
       <View style={styles.levelIndicator}>
         <View style={styles.levelDots}>
-          {Array.from({ length: maxLevel }).map((_, index) => (
+          {Array.from({ length: safeLevelTotal }).map((_, index) => (
             <View
               key={index}
               style={[
                 styles.levelDot,
-                index < currentLevel && styles.levelDotActive,
+                index < safeCurrentLevel && styles.levelDotActive,
               ]}
             />
           ))}
         </View>
-        <Text style={styles.levelText}>Nivel {currentLevel} de {maxLevel}</Text>
+        <Text style={styles.levelText}>Nivel {safeCurrentLevel} de {safeLevelTotal}</Text>
       </View>
     </View>
   );

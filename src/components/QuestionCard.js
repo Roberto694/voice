@@ -8,6 +8,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import SpeakButton from './SpeakButton';
 
 const { width } = Dimensions.get('window');
 
@@ -40,6 +41,7 @@ export default function QuestionCard({
       <View style={styles.questionSection}>
         <Text style={styles.description}>{description}</Text>
         <Text style={styles.question}>{question}</Text>
+        <SpeakButton text={question} isActive={true} />
       </View>
 
       <View style={styles.answersContainer}>

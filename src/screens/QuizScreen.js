@@ -15,7 +15,7 @@ export default function QuizScreen({ navigation }) {
   const [currentNode, setCurrentNode] = useState(vocationalTree);
   const [history, setHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [totalQuestions, setTotalQuestions] = useState(0);
+  const [totalQuestions, setTotalQuestions] = useState(7); // Valor por defecto
 
   const maxLevel = getTreeDepth(vocationalTree);
 
@@ -28,7 +28,8 @@ export default function QuizScreen({ navigation }) {
       if (node.no) count += countQuestions(node.no);
       return count;
     };
-    setTotalQuestions(countQuestions(vocationalTree));
+    const total = countQuestions(vocationalTree);
+    setTotalQuestions(total > 0 ? total : 7);
   }, []);
 
   const currentLevel = calculateLevel(currentNode);

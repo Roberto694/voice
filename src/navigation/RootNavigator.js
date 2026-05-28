@@ -7,7 +7,7 @@ import ResultsScreen from '../screens/ResultsScreen';
 
 const Stack = createNativeStackNavigator();
 
-export default function NavigationStack() {
+export default function RootNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator

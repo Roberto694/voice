@@ -5,7 +5,7 @@ import RootNavigator from './src/navigation/RootNavigator';
 export default function App() {
   return (
     <>
-      <StatusBar barStyle="light-content" backgroundColor="#667eea" />
+      <StatusBar barStyle="light-content" backgroundColor="#667eea" translucent={false} />
       <RootNavigator />
     </>
   );
