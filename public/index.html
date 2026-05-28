@@ -36,7 +36,35 @@
   </head>
   <body>
     <div id="root"></div>
+    <div id="install-prompt" style="display: none; position: fixed; bottom: 20px; right: 20px; background: #1e88e5; color: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 1000; font-family: system-ui; cursor: pointer;">
+      📥 <strong>Instalar Vocatio</strong>
+    </div>
     <script>
+      let deferredPrompt;
+      const installPrompt = document.getElementById('install-prompt');
+      
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installPrompt.style.display = 'block';
+      });
+
+      installPrompt.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          console.log(`User response to the install prompt: ${outcome}`);
+          deferredPrompt = null;
+          installPrompt.style.display = 'none';
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        console.log('Vocatio fue instalada como app');
+        installPrompt.style.display = 'none';
+        deferredPrompt = null;
+      });
+
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/service-worker.js').catch(err => {
