@@ -1,0 +1,47 @@
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import HomeScreen from '../screens/HomeScreen';
+import QuizScreen from '../screens/QuizScreen';
+import ResultsScreen from '../screens/ResultsScreen';
+
+const Stack = createNativeStackNavigator();
+
+export default function NavigationStack() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          cardStyle: { backgroundColor: '#f5f7fa' },
+          animationEnabled: true,
+          gestureEnabled: true,
+        }}
+      >
+        <Stack.Screen
+          name="Home"
+          component={HomeScreen}
+          options={{
+            animationTypeForReplace: 'pop',
+          }}
+        />
+        <Stack.Screen
+          name="Quiz"
+          component={QuizScreen}
+          options={{
+            animationEnabled: true,
+            gestureEnabled: true,
+          }}
+        />
+        <Stack.Screen
+          name="Results"
+          component={ResultsScreen}
+          options={{
+            animationEnabled: true,
+            gestureEnabled: false,
+          }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
