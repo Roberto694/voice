@@ -16,8 +16,38 @@ import * as FileSystem from 'expo-file-system';
 const { width } = Dimensions.get('window');
 
 export default function ResultsScreen({ route, navigation }) {
-  const { carrera, history } = route.params;
+  const { carrera, history } = route.params || {};
   const [expanded, setExpanded] = useState(false);
+
+  // Validar que carrera existe
+  if (!carrera) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>Error: No se encontraron resultados</Text>
+          <TouchableOpacity 
+            onPress={() => navigation.navigate('Home')}
+            style={styles.backButton}
+          >
+            <Text style={styles.backButtonText}>Volver al inicio</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const safeCarrera = {
+    carrera: carrera.carrera || 'Carrera desconocida',
+    descripcion: carrera.descripcion || 'Sin descripción',
+    perfil: carrera.perfil || 'Sin perfil',
+    competencias: Array.isArray(carrera.competencias) ? carrera.competencias : [],
+    salarioPromedio: carrera.salarioPromedio || 'No especificado',
+    demanda: carrera.demanda || 'No especificada',
+    mercado: carrera.mercado || 'No especificado',
+    futuro: carrera.futuro || 'No especificado',
+  };
+
+  const safeHistory = Array.isArray(history) ? history : [];
 
   const handleShare = async () => {
     try {
@@ -25,28 +55,28 @@ export default function ResultsScreen({ route, navigation }) {
 🎯 VOCATIO - RESULTADOS DEL TEST
 
 CARRERA RECOMENDADA:
-${carrera.carrera}
+${safeCarrera.carrera}
 
 DESCRIPCIÓN:
-${carrera.descripcion}
+${safeCarrera.descripcion}
 
 PERFIL RECOMENDADO:
-${carrera.perfil}
+${safeCarrera.perfil}
 
 COMPETENCIAS CLAVE:
-${carrera.competencias.join(', ')}
+${safeCarrera.competencias.join(', ')}
 
 SALARIO PROMEDIO:
-${carrera.salarioPromedio}
+${safeCarrera.salarioPromedio}
 
 DEMANDA LABORAL:
-${carrera.demanda}
+${safeCarrera.demanda}
 
 MERCADO:
-${carrera.mercado}
+${safeCarrera.mercado}
 
 PERSPECTIVA FUTURA:
-${carrera.futuro}
+${safeCarrera.futuro}
 
 ---
 Descargado desde Vocatio - Orientación Vocacional con IA
@@ -86,15 +116,15 @@ Descargado desde Vocatio - Orientación Vocacional con IA
         {/* Tarjeta de carrera recomendada */}
         <View style={styles.careerCard}>
           <Text style={styles.careerEmoji}>🏆</Text>
-          <Text style={styles.careerName}>{carrera.carrera}</Text>
-          <Text style={styles.careerDescription}>{carrera.descripcion}</Text>
+          <Text style={styles.careerName}>{safeCarrera.carrera}</Text>
+          <Text style={styles.careerDescription}>{safeCarrera.descripcion}</Text>
 
           {/* Badges de información */}
           <View style={styles.badgesContainer}>
-            <Badge label="Demanda" value={carrera.demanda} color="#10b981" />
+            <Badge label="Demanda" value={safeCarrera.demanda} color="#10b981" />
             <Badge
               label="Salario"
-              value={carrera.salarioPromedio}
+              value={safeCarrera.salarioPromedio}
               color="#f59e0b"
             />
           </View>
@@ -104,7 +134,7 @@ Descargado desde Vocatio - Orientación Vocacional con IA
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>👤 Perfil Ideal</Text>
           <View style={styles.sectionCard}>
-            <Text style={styles.sectionText}>{carrera.perfil}</Text>
+            <Text style={styles.sectionText}>{safeCarrera.perfil}</Text>
           </View>
         </View>
 
@@ -112,7 +142,7 @@ Descargado desde Vocatio - Orientación Vocacional con IA
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>🎯 Competencias Clave</Text>
           <View style={styles.competenciesList}>
-            {carrera.competencias.map((competencia, index) => (
+            {safeCarrera.competencias.map((competencia, index) => (
               <View key={index} style={styles.competencyTag}>
                 <Text style={styles.competencyText}>{competencia}</Text>
               </View>
@@ -124,7 +154,7 @@ Descargado desde Vocatio - Orientación Vocacional con IA
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>💼 Mercado Laboral</Text>
           <View style={styles.sectionCard}>
-            <Text style={styles.sectionText}>{carrera.mercado}</Text>
+            <Text style={styles.sectionText}>{safeCarrera.mercado}</Text>
           </View>
         </View>
 
@@ -132,7 +162,7 @@ Descargado desde Vocatio - Orientación Vocacional con IA
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>🚀 Perspectiva Futura</Text>
           <View style={styles.sectionCard}>
-            <Text style={styles.sectionText}>{carrera.futuro}</Text>
+            <Text style={styles.sectionText}>{safeCarrera.futuro}</Text>
           </View>
         </View>
 
@@ -148,7 +178,7 @@ Descargado desde Vocatio - Orientación Vocacional con IA
 
           {expanded && (
             <View style={styles.historyList}>
-              {history.map((item, index) => (
+              {safeHistory.map((item, index) => (
                 <View key={index} style={styles.historyItem}>
                   <View style={styles.historyNumber}>
                     <Text style={styles.historyNumberText}>{index + 1}</Text>
@@ -224,6 +254,29 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: '#f5f7fa',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f5f7fa',
+  },
+  errorText: {
+    fontSize: 18,
+    color: '#dc2626',
+    fontWeight: '600',
+    marginBottom: 20,
+  },
+  backButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: '#667eea',
+    borderRadius: 8,
+  },
+  backButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
   container: {
     flex: 1,

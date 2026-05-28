@@ -39,9 +39,9 @@ export default function QuestionCard({
   return (
     <View style={styles.container}>
       <View style={styles.questionSection}>
-        <Text style={styles.description}>{description}</Text>
-        <Text style={styles.question}>{question}</Text>
-        <SpeakButton text={question} isActive={true} />
+        <Text style={styles.description}>{description || 'Pregunta'}</Text>
+        <Text style={styles.question}>{question || 'Sin pregunta disponible'}</Text>
+        <SpeakButton text={question || 'Sin pregunta'} isActive={true} />
       </View>
 
       <View style={styles.answersContainer}>

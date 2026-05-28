@@ -9,11 +9,13 @@ import {
 
 const { width } = Dimensions.get('window');
 
-export default function ProgressBar({ current, total, currentLevel, maxLevel }) {
+export default function ProgressBar({ current = 0, total = 1, currentLevel = 1, maxLevel = 1 }) {
   const animatedWidth = useRef(new Animated.Value(0)).current;
   
-  const safeTotal = Math.max(total, 1);
-  const progress = Math.min((current / safeTotal) * 100, 100);
+  // Validar valores
+  const safeCurrent = Math.max(0, current || 0);
+  const safeTotal = Math.max(total || 1, 1);
+  const progress = Math.min((safeCurrent / safeTotal) * 100, 100);
 
   useEffect(() => {
     Animated.timing(animatedWidth, {
@@ -23,8 +25,8 @@ export default function ProgressBar({ current, total, currentLevel, maxLevel }) 
     }).start();
   }, [progress, animatedWidth]);
 
-  const safeLevelTotal = Math.max(maxLevel, 1);
-  const safeCurrentLevel = Math.min(currentLevel, safeLevelTotal);
+  const safeLevelTotal = Math.max(maxLevel || 1, 1);
+  const safeCurrentLevel = Math.min(currentLevel || 1, safeLevelTotal);
 
   return (
     <View style={styles.container}>
